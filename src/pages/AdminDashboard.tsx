@@ -12,7 +12,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Download, LogOut, Users, Filter, Video } from "lucide-react";
+import { Download, LogOut, Users, Filter, Video, Trash2 } from "lucide-react";
 import { SurveyData } from "@/types/survey";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -46,6 +46,7 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const [responses, setResponses] = useState<SurveyData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deletingResponseId, setDeletingResponseId] = useState<string | null>(null);
 
   // Chart filter state - all charts visible by default
   const [chartFilters, setChartFilters] = useState({
@@ -165,6 +166,48 @@ export default function AdminDashboard() {
 
   const handleGoToVideos = () => {
     navigate("/video-recorder/videos");
+  };
+
+  const handleDeleteResponse = async (response: SurveyData) => {
+    if (!response._id) {
+      toast({
+        title: "Error",
+        description: "Missing response id",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const shouldDelete = window.confirm(
+      `Delete response for ${response.email}? This cannot be undone.`
+    );
+    if (!shouldDelete) return;
+
+    try {
+      setDeletingResponseId(response._id);
+      const res = await fetch(`/api/responses/${response._id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to delete response");
+      }
+
+      setResponses((prev) => prev.filter((item) => item._id !== response._id));
+      toast({
+        title: "Success",
+        description: "Response deleted successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete response",
+        variant: "destructive",
+      });
+    } finally {
+      setDeletingResponseId(null);
+    }
   };
 
   // Get theme-aware colors
@@ -1080,11 +1123,12 @@ export default function AdminDashboard() {
                       <TableHead>q10</TableHead>
                       <TableHead>q11</TableHead>
                       <TableHead>q12</TableHead>
+                      <TableHead>actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {responses.map((response, index) => (
-                      <TableRow key={index}>
+                      <TableRow key={response._id ?? index}>
                         <TableCell className="font-medium">{response.email}</TableCell>
                         <TableCell>{response.residence}</TableCell>
                         <TableCell>{response.origin}</TableCell>
@@ -1107,6 +1151,17 @@ export default function AdminDashboard() {
                         <TableCell>{response.q10}</TableCell>
                         <TableCell>{response.q11}</TableCell>
                         <TableCell>{response.q12}</TableCell>
+                        <TableCell>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => handleDeleteResponse(response)}
+                            disabled={!response._id || deletingResponseId === response._id}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            {deletingResponseId === response._id ? "Deleting..." : "Delete"}
+                          </Button>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

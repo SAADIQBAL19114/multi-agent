@@ -26,7 +26,9 @@ export interface ScenarioAnswers {
   q12: string;
 }
 
-export interface SurveyData extends DemographicData, ScenarioAnswers { }
+export interface SurveyData extends DemographicData, ScenarioAnswers {
+  _id?: string;
+}
 
 export interface ScenarioQuestion {
   id: string;

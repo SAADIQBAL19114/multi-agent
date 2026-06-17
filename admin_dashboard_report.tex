@@ -1,0 +1,395 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{svg}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta}
+
+\geometry{margin=1in}
+\setstretch{1.2}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+\includesvg[width=10cm]{logo tui color}\par
+\vspace{1 cm}
+{\fontsize{18}{20}\selectfont\textbf{Research Seminar}\par}
+
+\vspace{1 cm}
+{\fontsize{18}{20}\selectfont\textbf{A Web Based Pedestrian Psychology Machine}\par}
+
+\vspace{2.5cm}
+{\fontsize{16}{18}\selectfont\textbf{Name: Muhammad Saad Iqbal}\par}
+
+\vspace{1.2cm}
+{\fontsize{16}{18}\selectfont\textbf{Date: 12 March 2026}\par}
+
+\vfill
+\end{titlepage}
+\tableofcontents
+\newpage
+
+\section{Introduction and Domain Context}
+
+This report presents the design and implementation of the \textbf{Admin Dashboard} and \textbf{Thank You analytics visualization} for a full stack pedestrian behavior survey platform. The system captures survey responses about crossing decisions and demographic variables, stores them in a database, and visualizes results for both administrators and end users.
+
+\subsection{Conceptual Definition of the Topic}
+
+The central topic is \textbf{A Web Based Pedestrian Psychology Machine }. The platform combines:
+\begin{itemize}[leftmargin=*]
+  \item Data collection (survey submission),
+  \item Secure administrative management,
+  \item Statistical aggregation, and
+  \item Interactive visualization.
+\end{itemize}
+
+\subsection{Key Behavioral, Demographic, and System Factors}
+
+The main factors represented in the system are:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Demographic factors:} Age, gender, education, employment, marital status, children, driving license status, country of origin, and country of residence.
+  \item \textbf{Behavioral factors:} Response choices (Cross, Wait, Walk, Look) across 12 scenario questions.
+  \item \textbf{Operational factors:} Authentication, API performance, data consistency, and usability of dashboards.
+  \item \textbf{Visualization factors:} Chart readability, color encoding, filtering controls, and comparative views (individual vs aggregate).
+\end{itemize}
+
+\section{Problem Formulation and Project Design}
+
+\subsection{Problem Statement}
+
+Raw survey data in database records is difficult to interpret quickly. Decision making requires a visual and structured way to:
+\begin{itemize}[leftmargin=*]
+  \item Inspect all collected responses,
+  \item Analyze response trends across demographics and questions,
+  \item Provide immediate feedback to participants after submission,
+  \item Manage records securely (admin only operations).
+\end{itemize}
+
+\subsection{Proposed System Solution}
+
+A full stack web solution was developed with two major contributions in this project part:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Admin Dashboard:} Secure panel with summary cards, filterable chart suite, full tabular data view, and CSV export.
+  \item \textbf{Thank You Analytics Page:} Post submission grouped bar chart comparing the user's selected answers against global aggregated responses.
+  \item \textbf{Final Integration:} Consolidation of the previously separate main website and video recorder modules into one integrated final product.
+\end{itemize}
+
+\subsection{Development Methodology}
+
+An iterative engineering methodology was followed:
+\begin{enumerate}[leftmargin=*]
+  \item Requirement decomposition into visualization, security, and data management tasks.
+  \item API first integration between frontend pages and backend endpoints.
+  \item Progressive UI implementation (table, cards, charts, filters, controls).
+  \item Validation by build checks and manual end to end scenario testing.
+  \item Refinement based on deployment constraints in the institutional production setup.
+\end{enumerate}
+
+\subsection{Project Objectives}
+
+\begin{itemize}[leftmargin=*]
+  \item Provide an administrator with complete response oversight.
+  \item Support demographic and behavioral analysis via interactive graphs.
+  \item Offer transparent participant feedback through aggregate comparison charts.
+  \item Ensure secure access to administrative routes and actions.
+  \item Maintain deployability as one integrated frontend backend application.
+\end{itemize}
+
+\subsection{Technology Stack and Development Environment}
+
+\begin{longtable}{p{0.25\textwidth} p{0.70\textwidth}}
+\toprule
+\textbf{Category} & \textbf{Used in Project} \\
+\midrule
+Frontend & React 18 + TypeScript, React Router, Tailwind CSS, shadcn/ui, Lucide icons \\
+Visualization & Chart.js + react chartjs-2 (bar, pie, doughnut, trend charts) \\
+Backend & Node.js + Express.js REST API \\
+Database & MongoDB with Mongoose ODM \\
+Authentication & express session (cookie based admin session) \\
+Data Export & json2csv for CSV download \\
+Build/Tooling & Vite, npm, ESLint, PostCSS \\
+Deployment & Institutional IT managed production environment (single integrated application) \\
+Development Environment & VS Code, macOS, Git/GitHub workflow \\
+\bottomrule
+\end{longtable}
+
+\section{State of the Art and Literature Background}
+
+\subsection{Industrial Technologies for Web Based Analytics}
+
+Modern dashboard and analytics systems in industry commonly rely on a layered stack:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Frontend frameworks:} React, Angular, Vue for component driven UI.
+  \item \textbf{Visualization libraries:} Chart.js, D3.js, ECharts, Highcharts, Plotly.
+  \item \textbf{Enterprise analytics platforms:} Tableau, Microsoft Power BI, Looker, Grafana.
+  \item \textbf{Data services:} REST/GraphQL APIs, MongoDB/PostgreSQL/warehouse pipelines.
+\end{itemize}
+
+For bar and comparative chart views (the core of this project), the most common patterns are:
+\begin{itemize}[leftmargin=*]
+  \item Grouped bar charts for category comparison,
+  \item Stacked bars for composition,
+  \item Donut/pie charts for proportional demographics,
+  \item Filterable dashboards for exploratory analysis.
+\end{itemize}
+
+Large organizations typically combine reusable frontend libraries with internal analytics tooling to standardize KPI dashboards, experimentation results, customer behavior analysis, and operational monitoring.
+
+\subsection{Recent Research Review}
+
+The following recent papers were selected to align with dashboard design, visual analytics, and graphical representation for transportation related decision support.
+
+\subsubsection*{Paper 1: Mikalef et al. (2024)}
+\textbf{Organizational Decision Making and Analytics: An Experimental Study on Dashboard Visualizations} examines how visualization design quality affects decision performance, perceived complexity, and information satisfaction. The findings are directly relevant to structuring admin dashboards for interpretable and effective analysis.
+
+\subsubsection*{Paper 2: Chishti et al. (2024)}
+\textbf{From Raw Data to Informed Decisions: The Development of an Online Data Repository and Visualization Dashboard for Transportation Data} presents an end to end dashboard pipeline for transport analytics. It reinforces the practical value of integrating data management with interactive graphical representation.
+
+\subsubsection*{Paper 3: Hilgers (2024)}
+\textbf{A Model of Information Visualization Interpretation} provides a conceptual model of how users interpret visual encodings and derive meaning from charts. This contributes theoretical support for readability, layout, and encoding choices in our dashboard and thank you chart views.
+
+\subsection{Research--Implementation Gap Addressed}
+
+Most recent research emphasizes prediction models and autonomous driving pipelines. This project fills an implementation oriented gap by delivering a practical web platform for:
+\begin{itemize}[leftmargin=*]
+  \item secure data collection,
+  \item administrator driven exploration,
+  \item end user feedback visualization,
+  \item deployment ready integration.
+\end{itemize}
+
+\section{System Design and Implementation}
+
+\subsection{Integrated System Architecture}
+
+The implementation follows a monolithic deployment with logically separated frontend and backend layers:
+\begin{itemize}[leftmargin=*]
+  \item React frontend routes: survey, thank you page, admin login, admin dashboard, video recorder routes.
+  \item Express backend: submission APIs, admin session APIs, response retrieval, stats endpoint, and CSV export.
+  \item MongoDB persistence: survey responses and retrieval for analysis.
+  \item Final project integration: both main website and video recorder are delivered as one combined product.
+\end{itemize}
+
+\subsection{UML Modeling Suite}
+
+\subsubsection{Use Case Diagram}
+\begin{figure}[H]
+\centering
+\resizebox{0.9\textwidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={draw, circle, minimum size=8mm, inner sep=0pt},
+  usecase/.style={draw, ellipse, minimum width=32mm, minimum height=9mm, align=center, font=\scriptsize},
+  link/.style={-Latex, thick}
+]
+  \draw[thick] (-2.0,-4.2) rectangle (7.0,4.2);
+  \node[font=\small] at (2.5,4.45) {Survey Platform};
+
+  \node[actor] (participantHead) at (-4.2,2.6) {};
+  \draw[thick] (-4.2,2.2) -- (-4.2,1.2);
+  \draw[thick] (-4.7,1.8) -- (-3.7,1.8);
+  \draw[thick] (-4.2,1.2) -- (-4.7,0.4);
+  \draw[thick] (-4.2,1.2) -- (-3.7,0.4);
+  \node[font=\small] at (-4.2,0.0) {Participant};
+
+  \node[actor] (adminHead) at (9.2,2.6) {};
+  \draw[thick] (9.2,2.2) -- (9.2,1.2);
+  \draw[thick] (8.7,1.8) -- (9.7,1.8);
+  \draw[thick] (9.2,1.2) -- (8.7,0.4);
+  \draw[thick] (9.2,1.2) -- (9.7,0.4);
+  \node[font=\small] at (9.2,0.0) {Admin};
+
+  \node[usecase] (submit) at (0.5,2.8) {Submit Survey};
+  \node[usecase] (thankyou) at (4.5,2.8) {View Thank You\\Chart};
+  \node[usecase] (login) at (0.5,1.1) {Login};
+  \node[usecase] (dashboard) at (4.5,1.1) {View Dashboard};
+  \node[usecase] (filter) at (0.5,-0.8) {Filter Charts};
+  \node[usecase] (export) at (4.5,-0.8) {Export CSV};
+  \node[usecase] (logout) at (2.5,-2.7) {Logout};
+
+  \draw[link] (-3.7,2.3) -- (submit.west);
+  \draw[link] (-3.7,2.0) -- (thankyou.west);
+
+  \draw[link] (8.7,2.3) -- (login.east);
+  \draw[link] (8.7,2.0) -- (dashboard.east);
+  \draw[link] (8.7,1.7) -- (filter.east);
+  \draw[link] (8.7,1.4) -- (export.east);
+  \draw[link] (8.7,1.1) -- (logout.east);
+\end{tikzpicture}
+}
+\caption{Use Case Diagram for participant and admin interactions.}
+\end{figure}
+
+\subsubsection{Class Diagram}
+\begin{figure}[H]
+\centering
+\IfFileExists{class.png}
+  {\includegraphics[width=0.92\textwidth]{class.png}}
+  {\fbox{\parbox{0.92\textwidth}{\vspace{2.0cm}\centering Missing PNG: class.png\vspace{2.0cm}}}}
+\caption{Class Diagram for data model and main backend components}
+\end{figure}
+
+\subsubsection{Sequence Diagram}
+\begin{figure}[H]
+\centering
+\IfFileExists{sequence.png}
+  {\includegraphics[width=0.52\textwidth]{sequence.png}}
+  {\fbox{\parbox{0.92\textwidth}{\vspace{2.0cm}\centering Missing PNG: sequence.png\vspace{2.0cm}}}}
+\caption{Sequence Diagram for user completes and submits the survey}
+\end{figure}
+
+\subsubsection{Activity Diagram}
+\begin{figure}[H]
+\centering
+\IfFileExists{activity.png}
+  {\includegraphics[width=0.7\textwidth]{activity.png}}
+  {\fbox{\parbox{0.92\textwidth}{\vspace{2.0cm}\centering Missing PNG: activity.png\vspace{2.0cm}}}}
+\caption{Activity Diagram for Survay taking workflow}
+\end{figure}
+
+\subsubsection{Component Diagram}
+\begin{figure}[H]
+\centering
+\IfFileExists{component.png}
+  {\includegraphics[width=0.92\textwidth]{component.png}}
+  {\fbox{\parbox{0.92\textwidth}{\vspace{2.0cm}\centering Missing PNG: component.png\vspace{2.0cm}}}}
+\caption{Component level decomposition of the full stack system.}
+\end{figure}
+
+\subsubsection{Deployment Diagram}
+\begin{figure}[H]
+\centering
+\IfFileExists{deployment.png}
+  {\includegraphics[width=0.45\textwidth]{deployment.png}}
+  {\fbox{\parbox{0.92\textwidth}{\vspace{2.0cm}\centering Missing PNG: deployment.png\vspace{2.0cm}}}}
+\caption{Deployment topology for production hosting.}
+\end{figure}
+
+\subsection{Implemented Interface Snapshots}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{adminDashboard.png}
+  {\includegraphics[width=0.92\textwidth]{adminDashboard.png}}
+  {\fbox{\parbox{0.92\textwidth}{\vspace{2.0cm}\centering Missing PNG: adminDashboard.png\vspace{2.0cm}}}}
+\caption{Admin dashboard showing summary card, filters, charts, and actions.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{thankyouPage.png}
+  {\includegraphics[width=0.92\textwidth]{thankyouPage.png}}
+  {\fbox{\parbox{0.92\textwidth}{\vspace{2.0cm}\centering Missing PNG: thankyouPage.png\vspace{2.0cm}}}}
+\caption{Post submission chart comparing participant response and aggregated totals.}
+\end{figure}
+
+\subsection{Implemented Contributions in This Project Part}
+
+\textbf{Admin Dashboard module includes}:
+\begin{itemize}[leftmargin=*]
+  \item Total response counter,
+  \item 10 visual analysis charts,
+  \item Chart filters with select all/deselect all,
+  \item CSV export,
+  \item Full response table.
+\end{itemize}
+\textbf{Thank You page chart includes }:
+\begin{itemize}[leftmargin=*]
+  \item Retrieval of latest user response from local storage,
+  \item Retrieval of aggregate stats from backend endpoint,
+  \item Grouped bar comparison for all 12 questions,
+  \item Adaptive color strategy for readability.
+\end{itemize}
+\textbf{Integration contribution includes }:
+\begin{itemize}[leftmargin=*]
+  \item Final consolidation of the previously separate video recorder and main survey website into one integrated final product.
+\end{itemize}
+
+\section{Testing and Validation}
+
+\subsection{Testing Strategy}
+
+A multi level strategy was used:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Unit level checks:} data transformation logic for chart preparation, sorting, and filtering.
+  \item \textbf{Integration tests (manual/API level):} frontend to backend endpoint interaction, session protected requests, CSV generation and download.
+  \item \textbf{System tests (end to end):} complete survey submission to thank you visualization, admin login to dashboard analytics workflow.
+\end{itemize}
+
+\subsection{Test Cases and Results}
+
+\begin{longtable}{p{0.26\textwidth} p{0.48\textwidth} p{0.20\textwidth}}
+\toprule
+\textbf{Scenario} & \textbf{Expected Result} & \textbf{Observed} \\
+\midrule
+Survey submission & Record stored, success flow redirects to Thank You page & Pass \\
+Thank You chart loading & Aggregated stats load from API and render bars & Pass \\
+Admin login/logout & Authenticated access granted/revoked with session cookie & Pass \\
+Dashboard fetch & Protected endpoint returns response list and charts render & Pass \\
+Chart filters & Selected charts show/hide without state inconsistency & Pass \\
+CSV export & CSV file generated and downloaded & Pass \\
+Build pipeline & Production build completes successfully & Pass \\
+\bottomrule
+\end{longtable}
+
+\subsection{Risk Assessment and Mitigation Measures}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Risk:} Environment configuration mismatch during deployment handover.\\
+  \textbf{Mitigation:} documented production configuration checklist coordinated with the IT deployment team.
+  \item \textbf{Risk:} Data quality issues from incomplete or malformed submissions.\\
+  \textbf{Mitigation:} combine strict frontend validation with backend schema validation and reject invalid payloads before persistence.
+  \item \textbf{Risk:} Hardcoded admin credentials in development phase.\\
+  \textbf{Mitigation:} Move secrets and admin identity to environment variables with secure hashing workflow.
+\end{itemize}
+
+\end{itemize}
+
+\section{Conclusion and Future Direction}
+
+\subsection{Project Summary}
+
+This work delivered a production capable admin analytics layer and user facing comparative visualization for a pedestrian survey platform. The contribution focuses on transforming raw records into actionable insights while keeping secure administrative control and deployment compatibility.
+
+\subsection{Conclusions}
+
+This project demonstrates a complete and deployment oriented full stack implementation for pedestrian behavior analytics, covering the full lifecycle from structured survey data acquisition to secure administration and decision support visualization. The developed solution combines a React/TypeScript frontend, an Express.js API layer, and MongoDB persistence to deliver reliable submission handling, session protected admin operations, statistical aggregation, CSV export, and post submission participant feedback through comparative charts. Beyond feature implementation, the work also establishes architectural clarity through UML modeling, validates behavior through integration focused testing, and addresses operational concerns such as security controls, data quality, scalability, and recovery risk mitigation. Overall, the project meets its academic and practical objectives by transforming raw behavioral response records into actionable insights within a maintainable, extensible, and institution ready analytics platform.
+
+\subsection{Future Work}
+
+Planned next steps for the project are:
+\begin{enumerate}[leftmargin=*]
+  \item Compare rule based and ML based decision interpretation pipelines for pedestrian safety analytics.
+  \item Add predictive modeling for crossing behavior (classification and explainability).
+  \item Integrate richer contextual features (time, environment, traffic flow) and evaluate model bias.
+  \item Introduce role based access control, audit trails, and stronger security hardening.
+  \item Extend visualization with cohort analysis, confidence intervals, and temporal trend forecasting.
+\end{enumerate}
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\begin{enumerate}[leftmargin=*]
+  \item W. S. Cleveland and R. McGill, ``Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods,'' \textit{Journal of the American Statistical Association}, vol. 79, no. 387, pp. 531--554, 1984. doi: 10.1080/01621459.1984.10478080.
+  \item J. Heer and M. Bostock, ``Crowdsourcing Graphical Perception: Using Mechanical Turk to Assess Visualization Design,'' in \textit{Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI)}, 2010, pp. 203--212. doi: 10.1145/1753326.1753357.
+  \item T. Munzner, \textit{Visualization Analysis and Design}. Boca Raton, FL, USA: CRC Press, 2014.
+  \item H. Wang, M. F. Abdel Aty, and Y. Xiang, ``Pedestrian Crosswalk Law: A Study of Traffic and Trajectory Factors that Affect Non Compliance and Stopping Distance,'' \textit{Accident Analysis \& Prevention}, vol. 96, pp. 169--179, 2016. doi: 10.1016/j.aap.2016.08.011.
+  \item M. R. Asaithambi, S. Kuttan, and T. Chandra Sekharan Nair, ``Gap acceptance probability model for pedestrians at unsignalized mid block crosswalks based on logistic regression,'' \textit{Accident Analysis \& Prevention}, vol. 129, pp. 76--83, 2019. doi: 10.1016/j.aap.2019.05.012.
+  \item F. Haque and F. A. Kidwai, ``Modeling Pedestrian Compliance Behavior at an Urban Signalized Intersection,'' \textit{Journal of the Eastern Asia Society for Transportation Studies}, vol. 14, pp. 1334--1348, 2022. doi: 10.11175/easts.14.1334.
+\end{enumerate}
+
+\end{document}

@@ -184,6 +184,27 @@ app.get('/api/responses', isAuthenticated, async (req, res) => {
   }
 });
 
+// Delete one response (admin only)
+app.delete('/api/responses/:id', isAuthenticated, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid response id' });
+    }
+
+    const deleted = await Response.findByIdAndDelete(id);
+    if (!deleted) {
+      return res.status(404).json({ message: 'Response not found' });
+    }
+
+    return res.json({ message: 'Response deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting response:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 // Public aggregated response statistics for Thank You page chart
 app.get('/api/responses/stats', async (_req, res) => {
   try {
