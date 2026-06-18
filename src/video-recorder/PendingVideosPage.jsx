@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
 import localforage from "localforage";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-const PendingVideosPage = ({ showToast, fetchVideos, onLogout }) => {
+const PendingVideosPage = ({ showToast, fetchVideos, onLogout, uploadAndProcessVideo }) => {
     const [pendingVideos, setPendingVideos] = useState([]);
     const [uploadingId, setUploadingId] = useState(null);
     const navigate = useNavigate();
@@ -37,24 +36,16 @@ const PendingVideosPage = ({ showToast, fetchVideos, onLogout }) => {
     const handleRetry = async (videoData) => {
         setUploadingId(videoData.id);
         try {
-            const formData = new FormData();
-            formData.append("video", videoData.blob, "recording.webm");
-            formData.append("duration", videoData.duration);
+            await uploadAndProcessVideo({
+                blob: videoData.blob,
+                duration: videoData.duration,
+                videoId: videoData.id,
+            });
 
-            //Send file size here too
-            formData.append("expectedSize", videoData.blob.size);
-
-            formData.append("userId", user.id);
-
-            await axios.post(`/api/video/videos`, formData);
-
-            await localforage.removeItem(videoData.id);
-
-            showToast("Uploaded successfully!");
             fetchVideos();
             loadPending();
         } catch (err) {
-            showToast("Upload failed again. Check connection.");
+            showToast(err.message || "Upload failed again. Check connection.");
         } finally {
             setUploadingId(null);
         }

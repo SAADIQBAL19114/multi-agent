@@ -1,7 +1,10 @@
 const path = require('path');
 const fs = require('fs');
+const dotenv = require('dotenv');
 const { v2: cloudinary } = require('cloudinary');
 const multer = require('multer');
+
+dotenv.config({ path: path.resolve(__dirname, '..', '..', '.env') });
 
 const uploadDir = path.resolve(__dirname, '..', '..', 'uploads');
 if (!fs.existsSync(uploadDir)) {
@@ -40,12 +43,6 @@ const upload = multer({ storage });
 const uploadToCloudinary = (filePath) =>
   new Promise((resolve, reject) => {
     if (!hasCloudinaryConfig) {
-      try {
-        if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
-      } catch (err) {
-        console.error('Error deleting temp file:', err);
-      }
-
       const error = new Error(
         'Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.',
       );

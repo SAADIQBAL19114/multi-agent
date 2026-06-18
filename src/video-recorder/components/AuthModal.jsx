@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { loginForJobs, signupForJobs } from "@/lib/communicationApi";
 import "../video-recorder.css";
-const API_BASE = import.meta.env.VITE_API_URL || "";
 
 const AuthModal = ({ isOpen, onClose, onAuthSuccess, showToast }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -54,16 +53,14 @@ const AuthModal = ({ isOpen, onClose, onAuthSuccess, showToast }) => {
     }
     setIsLoading(true);
 
-    const endpoint = isLogin ? "/login" : "/signup";
+    const endpoint = isLogin ? loginForJobs : signupForJobs;
     const startTime = Date.now();
     const minimumDelay = 1500;
 
     try {
-      const res = await axios.post(`${API_BASE}/api/video/users${endpoint}`, formData, {
-        timeout: 5000
-      });
+      const res = await endpoint(formData);
 
-      const userData = res.data.user;
+      const userData = res.user;
       const elapsedTime = Date.now() - startTime;
       const remainingTime = Math.max(0, minimumDelay - elapsedTime);
       await new Promise((resolve) => setTimeout(resolve, remainingTime));

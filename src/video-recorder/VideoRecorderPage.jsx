@@ -2,9 +2,12 @@ import localforage from "localforage";
 import PendingVideosPage from "./PendingVideosPage"; // Import new page
 localforage.config({ name: "VideoRecorder", storeName: "offline_videos" });
 import AuthModal from "./components/AuthModal";
+import VideoRecorderHome from "./components/VideoRecorderHome";
+import { JobStatusProvider, useJobStatus } from "./context/JobStatusContext";
 import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import { Routes, Route, useNavigate } from "react-router-dom";
+import { clearAuthSession, getAuthToken, uploadVideoJob, waitForJobCompletion } from "@/lib/communicationApi";
 import "./video-recorder.css";
 
 
@@ -138,13 +141,27 @@ const VideosPage = ({ videos, showToast }) => {
 // ────────────────────────────────────────────────
 // MAIN APP
 // ────────────────────────────────────────────────
-const App = () => {
+const VideoRecorderApp = ({ user, setUser }) => {
   const [isRecording, setIsRecording] = useState(false);
   const [recordedChunks, setRecordedChunks] = useState([]);
   const [tempChunks, setTempChunks] = useState([]);
   const [videos, setVideos] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const {
+    activeJob,
+    recentJobs,
+    wsConnected,
+    hasToken,
+    mergeJobUpdate,
+    startUploadJob,
+    updateUploadProgress,
+    setJobFromUpload,
+    setJobFailed,
+    clearActiveJob,
+    resetJobStatus,
+    refreshRecentJobs,
+  } = useJobStatus();
   const [recordingTime, setRecordingTime] = useState(0);
   const [showCamera, setShowCamera] = useState(false);
   const [askSave, setAskSave] = useState(false);
@@ -156,11 +173,6 @@ const App = () => {
 
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
 
   const mediaRecorderRef = useRef(null);
   const streamRef = useRef(null);
@@ -320,6 +332,43 @@ const App = () => {
     setIsRecording(false);
   };
 
+  const uploadAndProcessVideo = async ({ blob, duration, videoId, onUploadProgress }) => {
+    if (!getAuthToken()) {
+      throw new Error("Please log in again to upload videos.");
+    }
+
+    startUploadJob();
+
+    const uploadResult = await uploadVideoJob(blob, {
+      duration,
+      onUploadProgress: (progressEvent) => {
+        const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+        updateUploadProgress(percentCompleted);
+        if (onUploadProgress) onUploadProgress(progressEvent);
+      },
+    });
+
+    setJobFromUpload(uploadResult);
+
+    const completedJob = await waitForJobCompletion(uploadResult.jobId, {
+      onStatus: (job) => mergeJobUpdate(job),
+    });
+
+    if (videoId) {
+      await localforage.removeItem(videoId);
+    }
+
+    await refreshRecentJobs();
+
+    return {
+      uploadResult,
+      completedJob,
+      message: completedJob.result?.text
+        ? `Processing complete: ${completedJob.result.text}`
+        : "Video uploaded and processed successfully.",
+    };
+  };
+
   const saveRecording = async () => {
     if (tempChunks.length === 0) return;
     if (!user) {
@@ -342,42 +391,21 @@ const App = () => {
         userId: user.id
       });
 
-      const formData = new FormData();
-      formData.append("video", blob, "recording.webm");
-      formData.append("duration", duration);
-
-      //Send the file size so server
-      formData.append("expectedSize", blob.size);
-      formData.append("userId", user.id);
-
-      //Attempt upload with 30 minute timeout
-      const response = await axios.post(`/api/video/videos`, formData, {
-
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-        timeout: 1800000,
+      await uploadAndProcessVideo({
+        blob,
+        duration,
+        videoId,
         onUploadProgress: (progressEvent) => {
           const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
           setUploadProgress(percentCompleted);
-        }
+        },
       });
-
-      // SUCCESS: Show server's success message
-      const serverSuccessMsg = response.data.message || "Server: Recording saved successfully!";
-
-      await localforage.removeItem(videoId);
-      showToast(serverSuccessMsg + " Returning to main page...", 4000);
 
       setTempChunks([]);
       setAskSave(false);
       fetchVideos();
-
-      setTimeout(() => {
-        setShowCamera(false);
-        navigate("/video-recorder");
-        window.location.reload();
-      }, 3000);
+      setShowCamera(false);
+      navigate("/video-recorder");
 
     } catch (err) {
       // ERROR: Extract the server's notification
@@ -407,14 +435,11 @@ const App = () => {
         }
       }
 
-      showToast(errorMessage + " Returning to main page...", 7000);
+      showToast(errorMessage, 7000);
       setAskSave(false);
-
-      setTimeout(() => {
-        setShowCamera(false);
-        navigate("/video-recorder");
-        window.location.reload();
-      }, 6000);
+      setJobFailed(errorMessage);
+      setShowCamera(false);
+      navigate("/video-recorder");
 
     } finally {
       setUploading(false);
@@ -434,22 +459,16 @@ const App = () => {
     setUploading(true);
     setUploadProgress(0);
 
-    const formData = new FormData();
-    formData.append("video", file); // Must match backend field name
-    formData.append("duration", 0); // Duration for files, backend will calculate or set 0
-    formData.append("expectedSize", file.size); // Critical for "Packet Loss" test
-    formData.append("userId", user.id);
-
     try {
-      const response = await axios.post(`/api/video/videos`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      await uploadAndProcessVideo({
+        blob: file,
+        duration: 0,
         onUploadProgress: (p) => {
           const percent = Math.round((p.loaded * 100) / p.total);
           setUploadProgress(percent);
-        }
+        },
       });
 
-      showToast(response.data.message || "Test Upload Success!");
       fetchVideos();
 
     } catch (err) {
@@ -482,6 +501,7 @@ const App = () => {
       }
 
       showToast(errorMessage, 5000);
+      setJobFailed(errorMessage);
 
     } finally {
       setUploading(false);
@@ -519,8 +539,8 @@ const App = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
+    clearAuthSession();
+    resetJobStatus();
 
     setUser(null);
     setShowCamera(false);
@@ -533,6 +553,8 @@ const App = () => {
 
   return (
     <div className="video-recorder-shell">
+      <div className="video-recorder-layout">
+        <div className="video-recorder-main">
       {(toastMessage || uploading) && (
         <div className="toast-message">
 
@@ -542,7 +564,7 @@ const App = () => {
               <div style={{ marginLeft: "10px" }}>
                 {uploadProgress < 100
                   ? `${uploadProgress}% uploaded...`
-                  : "Finalizing & Saving to Cloud... (Do not close)"}
+                  : "Upload complete. Processing your video…"}
               </div>
             </>
           ) : (
@@ -742,90 +764,25 @@ const App = () => {
         <Route
           index
           element={
-            <div className="app fade-in">
-
-              {/* User Profile & Logout Section */}
-              {user && (
-                <div className="user-profile-section">
-                  <span className="user-name">
-                    👤 {user.firstName} {user.lastName || ""}
-                  </span>
-                  <button
-                    className="logout-btn"
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </button>
-                </div>
-              )}
-
-              {/*Login Button in Top Right*/}
-              {!user && (
-                <div className="login-btn-container">
-                  <button
-                    className="btn btn-start login-btn"
-                    onClick={() => setIsAuthModalOpen(true)}
-                  >
-                    Login / Sign Up
-                  </button>
-                </div>
-              )}
-
-              {/* Background Video */}
-              <video
-                className="background-video"
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                poster="/bg-poster.png"
-              >
-                <source src="/bg.mp4" type="video/mp4" />
-              </video>
-
-              <p className="main-quote">
-                In every crosswalk, your decisions shape your safety. Learn, predict, act.
-              </p>
-
-              <h1 className="main-title glow">Video Recorder</h1>
-
-              <div className="btn-grp slide-up">
-                {/*Open Camera Button */}
-                <button onClick={getCameras} className="btn btn-start">Open Camera</button>
-                {/*Pending Uploads Button */}
-                <button
-                  onClick={() => {
-                    if (!user) {
-                      setIsAuthModalOpen(true);
-                    } else {
-                      navigate("pending");
-                    }
-                  }}
-                  className="btn btn-fetch"
-                  style={{ border: '1px solid var(--color-accent-secondary)' }}
-                >
-                  Pending Videos
-                </button>
-
-                {/*TEST UPLOAD BUTTON */}
-                <input
-                  type="file"
-                  id="test-upload-input"
-                  style={{ display: "none" }}
-                  accept="*/*"
-                  onChange={handleTestUpload}
-                />
-                <button
-                  className="btn btn-fetch"
-                  style={{ backgroundColor: '#444', border: '1px solid #666' }}
-                  onClick={() => document.getElementById('test-upload-input').click()}
-                >
-                  Upload Files
-                </button>
-              </div>
-            </div>
-
+            <VideoRecorderHome
+              user={user}
+              activeJob={activeJob}
+              recentJobs={recentJobs}
+              wsConnected={wsConnected}
+              hasToken={hasToken}
+              onClearActive={clearActiveJob}
+              onLoginClick={() => setIsAuthModalOpen(true)}
+              onLogout={handleLogout}
+              onOpenCamera={getCameras}
+              onPendingClick={() => {
+                if (!user) {
+                  setIsAuthModalOpen(true);
+                } else {
+                  navigate("pending");
+                }
+              }}
+              onTestUploadClick={handleTestUpload}
+            />
           }
         />
 
@@ -834,7 +791,7 @@ const App = () => {
           path="videos" element={<VideosPage videos={videos} showToast={showToast} />}
         />
         <Route
-          path="pending" element={<PendingVideosPage showToast={showToast} fetchVideos={fetchVideos} onLogout={handleLogout} />}
+          path="pending" element={<PendingVideosPage showToast={showToast} fetchVideos={fetchVideos} onLogout={handleLogout} uploadAndProcessVideo={uploadAndProcessVideo} />}
         />
       </Routes>
 
@@ -844,7 +801,22 @@ const App = () => {
         onAuthSuccess={(userData) => setUser(userData)}
         showToast={showToast}
       />
+        </div>
+      </div>
     </div>
+  );
+};
+
+const App = () => {
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
+  return (
+    <JobStatusProvider user={user}>
+      <VideoRecorderApp user={user} setUser={setUser} />
+    </JobStatusProvider>
   );
 };
 

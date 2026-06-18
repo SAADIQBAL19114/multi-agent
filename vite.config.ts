@@ -16,6 +16,11 @@ export default defineConfig(({ mode }) => ({
         target: "http://localhost:5001",
         changeOrigin: true,
       },
+      "/ws": {
+        target: "ws://localhost:5001",
+        ws: true,
+        changeOrigin: true,
+      },
     },
   },
   plugins: [react()], // removed componentTagger()

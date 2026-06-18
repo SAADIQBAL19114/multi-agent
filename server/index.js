@@ -1,3 +1,4 @@
+const http = require('http');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -11,6 +12,7 @@ dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 const Response = require('./models/Response');
 const videoRoutes = require('./video/routes/video');
 const videoUserRoutes = require('./video/routes/user');
+const { setupCommunication } = require('./communication');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -39,12 +41,30 @@ const defaultAllowedOrigins = [
   'http://localhost:8080',
   'http://localhost:5173',
   'http://localhost:5001',
+  'http://localhost:3000',
   'http://127.0.0.1:8080',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5001',
+  'http://127.0.0.1:3000',
 ];
 
-const allowedOrigins = envAllowedOrigins.length > 0 ? envAllowedOrigins : defaultAllowedOrigins;
+const allowedOrigins = [...new Set([...defaultAllowedOrigins, ...envAllowedOrigins])];
+
+const isDevOriginAllowed = (origin) => {
+  if (process.env.NODE_ENV === 'production') return false;
+
+  try {
+    const { hostname, port } = new URL(origin);
+    const devPorts = new Set(['3000', '5173', '8080', '5001']);
+    if (!devPorts.has(port)) return false;
+
+    if (hostname === 'localhost' || hostname === '127.0.0.1') return true;
+
+    return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(hostname);
+  } catch (_error) {
+    return false;
+  }
+};
 
 app.use(cors({
   origin(origin, callback) {
@@ -52,7 +72,7 @@ app.use(cors({
       return callback(null, true);
     }
     const normalized = normalizeOrigin(origin);
-    if (allowedOrigins.includes(normalized)) {
+    if (allowedOrigins.includes(normalized) || isDevOriginAllowed(normalized)) {
       return callback(null, true);
     }
     return callback(new Error('Not allowed by CORS'));
@@ -301,10 +321,20 @@ app.post('/api/check-email', async (req, res) => {
 
 app.use(express.static(frontendDistPath));
 app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api/')) return next();
+  if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
   return res.sendFile(path.join(frontendDistPath, 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-});
+const server = http.createServer(app);
+
+setupCommunication(app, server)
+  .then(() => {
+    server.listen(PORT, () => {
+      console.log(`🚀 Server running on http://localhost:${PORT}`);
+      console.log('📡 Communication Manager ready at /api/jobs');
+    });
+  })
+  .catch((error) => {
+    console.error('Failed to start communication manager:', error);
+    process.exit(1);
+  });

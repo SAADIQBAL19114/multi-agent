@@ -36,6 +36,30 @@
   z-index: 1;
 }
 
+.app.app-logged-in {
+  justify-content: flex-start;
+  padding-top: 100px;
+  padding-bottom: 48px;
+}
+
+.app-hero {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app.app-logged-in .main-quote {
+  margin-bottom: 48px;
+  font-size: 1.6rem;
+}
+
+.app.app-logged-in .main-title {
+  margin-bottom: 1.5rem;
+  font-size: 2.2rem;
+}
+
 /* ======================================= */
 /* TEXT & HEADINGS */
 /* ======================================= */
@@ -965,5 +989,670 @@
     width: 100%;
     /* Full width buttons on mobile */
     margin: 0;
+  }
+}
+
+/* ======================================= */
+/* UNIFIED RECORDER HOME */
+/* ======================================= */
+
+.video-recorder-layout {
+  display: block;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.video-recorder-main {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.recorder-home {
+  position: relative;
+  min-height: 100vh;
+  z-index: 1;
+}
+
+.recorder-home-topbar-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 24px 0;
+}
+
+.recorder-home-topbar {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.recorder-home-topbar-logged-in {
+  gap: 0;
+  padding: 8px 8px 8px 20px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.82);
+  border: 2px solid var(--color-accent-primary);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(139, 92, 246, 0.25),
+    0 0 24px rgba(139, 92, 246, 0.18);
+  backdrop-filter: blur(16px);
+}
+
+.recorder-home-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  max-width: min(42vw, 260px);
+}
+
+.recorder-home-user-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.25);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.recorder-home-user-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recorder-home-logout {
+  margin-left: 16px;
+  padding: 12px 22px !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: var(--color-accent-secondary) !important;
+  color: #fff !important;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recorder-home-logout:hover {
+  background: #d1307b !important;
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.45);
+}
+
+.recorder-home-login {
+  padding: 12px 22px !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 18px rgba(139, 92, 246, 0.35);
+}
+
+.recorder-home-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 24px 64px;
+  box-sizing: border-box;
+}
+
+.recorder-home.is-logged-in .recorder-home-content {
+  padding-top: 12px;
+}
+
+.recorder-home-hero {
+  text-align: center;
+  margin-bottom: 40px;
+  padding-top: 8px;
+}
+
+.recorder-home.is-logged-in .main-quote {
+  font-size: 1.45rem;
+  margin-bottom: 28px;
+}
+
+.recorder-home.is-logged-in .main-title {
+  font-size: 2.1rem;
+  margin-bottom: 1.25rem;
+}
+
+.recorder-home-btn-outline {
+  border: 1px solid var(--color-accent-secondary) !important;
+}
+
+.recorder-home-btn-muted {
+  background-color: #444 !important;
+  border: 1px solid #666 !important;
+}
+
+.recorder-home-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.video-progress-section {
+  padding: 28px;
+  border-radius: 20px;
+  background: rgba(10, 10, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(14px);
+}
+
+.video-progress-section.warning {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(40, 30, 10, 0.75);
+}
+
+.video-progress-section.warning p {
+  margin: 0;
+  color: #fcd34d;
+  font-size: 0.92rem;
+}
+
+.video-progress-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.video-progress-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.video-progress-title {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.video-progress-title.tone-active { color: #ddd6fe; }
+.video-progress-title.tone-success { color: #86efac; }
+.video-progress-title.tone-error { color: #fca5a5; }
+
+.video-progress-subtitle {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.video-progress-live {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+}
+
+.video-progress-live.on {
+  color: #86efac;
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.video-progress-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.video-progress-live.on .video-progress-live-dot {
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.15);
+  animation: pulse-live 2s infinite;
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.video-progress-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.video-progress-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.video-progress-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+  transition: width 0.45s ease;
+}
+
+.video-progress-bar-fill.tone-success {
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.video-progress-bar-fill.tone-error {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.video-progress-percent {
+  min-width: 42px;
+  text-align: right;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.video-progress-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.video-progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  opacity: 0.45;
+}
+
+.video-progress-step.done,
+.video-progress-step.current {
+  opacity: 1;
+}
+
+.video-progress-step-marker {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+}
+
+.video-progress-step.done .video-progress-step-marker {
+  background: rgba(74, 222, 128, 0.15);
+  border-color: rgba(74, 222, 128, 0.35);
+  color: #86efac;
+}
+
+.video-progress-step.current .video-progress-step-marker {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #ddd6fe;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+}
+
+.video-progress-step-copy strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #e2e8f0;
+  margin-bottom: 4px;
+}
+
+.video-progress-step-copy span {
+  display: block;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.video-progress-step.current .video-progress-step-copy span {
+  color: #94a3b8;
+}
+
+.video-progress-error {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+}
+
+.video-progress-error strong {
+  display: block;
+  color: #fecaca;
+  margin-bottom: 6px;
+}
+
+.video-progress-error p {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.88rem;
+}
+
+.video-progress-result {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+}
+
+.video-progress-result-label {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c4b5fd;
+}
+
+.video-progress-result-text {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.video-progress-dismiss {
+  margin-top: 18px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.video-progress-dismiss:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(167, 139, 250, 0.35);
+}
+
+.recorder-home-dashboard .previous-videos-section {
+  margin-top: 0;
+}
+
+.status-panel-video-unavailable {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+/* ======================================= */
+/* MAIN PAGE — PREVIOUS VIDEOS */
+/* ======================================= */
+
+.previous-videos-section {
+  width: 100%;
+  margin-top: 0;
+  padding: 28px;
+  border-radius: 20px;
+  background: rgba(10, 10, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(14px);
+  box-sizing: border-box;
+}
+
+.previous-videos-section.empty {
+  margin-top: 40px;
+  padding: 24px 28px;
+}
+
+.previous-videos-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.previous-videos-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #f8fafc;
+  letter-spacing: 0.01em;
+}
+
+.previous-videos-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.previous-videos-count {
+  flex-shrink: 0;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(139, 92, 246, 0.18);
+  color: #c4b5fd;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.previous-videos-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.previous-video-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.previous-video-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(167, 139, 250, 0.35);
+  box-shadow: 0 16px 40px rgba(139, 92, 246, 0.18);
+}
+
+.previous-video-media {
+  background: #000;
+}
+
+.job-video-wrap.card {
+  border-radius: 0;
+  overflow: hidden;
+  border: none;
+  margin: 0;
+  background: #000;
+}
+
+.job-video.card {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: none;
+  object-fit: contain;
+  background: #000;
+}
+
+.job-video-unavailable {
+  margin: 0;
+  padding: 28px 16px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.previous-video-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.previous-video-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.previous-video-meta time {
+  color: #64748b;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.previous-video-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.previous-video-badge.status-completed {
+  background: rgba(74, 222, 128, 0.14);
+  color: #86efac;
+}
+
+.previous-video-badge.status-processing,
+.previous-video-badge.status-queued,
+.previous-video-badge.status-stored,
+.previous-video-badge.status-uploading {
+  background: rgba(167, 139, 250, 0.14);
+  color: #c4b5fd;
+}
+
+.previous-video-badge.status-failed {
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+}
+
+.previous-video-result {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.previous-video-result.muted {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+@media (max-width: 1100px) {
+  .previous-videos-section {
+    margin-top: 40px;
+    padding: 20px;
+  }
+
+  .previous-videos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .recorder-home-topbar-row {
+    padding: 16px 16px 0;
+  }
+
+  .recorder-home-user {
+    font-size: 0.92rem;
+    max-width: 42vw;
+  }
+
+  .recorder-home-logout {
+    margin-left: 10px;
+    padding: 10px 16px !important;
+    font-size: 0.88rem !important;
+  }
+
+  .recorder-home-content {
+    padding: 16px 16px 40px;
+  }
+
+  .video-progress-header {
+    flex-direction: column;
+  }
+
+  .video-progress-steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .app.app-logged-in .main-quote {
+    font-size: 1.25rem;
+    margin-bottom: 32px;
+  }
+
+  .previous-videos-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .previous-videos-grid {
+    grid-template-columns: 1fr;
   }
 }

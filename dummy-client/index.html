@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dummy Mobile Client</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(720px, 100%);
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    h1, h2 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0b1220;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: #2563eb;
+      border-color: #2563eb;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .status {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 180px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      margin-right: 8px;
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Dummy Mobile Client</h1>
+    <p>Simulates the mobile app talking to the Communication Manager.</p>
+
+    <div id="config-section">
+      <label for="api-base">Communication Manager URL</label>
+      <input id="api-base" value="http://localhost:5001" />
+
+      <div class="row">
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="user@example.com" />
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="password" />
+        </div>
+      </div>
+
+      <button id="login-btn">Login</button>
+      <button id="signup-btn" type="button">Sign Up (first time)</button>
+    </div>
+
+    <div id="upload-section" class="hidden">
+      <h2>Upload Video</h2>
+      <p>
+        <span class="pill" id="user-pill"></span>
+        <span class="pill" id="ws-pill">WS: disconnected</span>
+      </p>
+
+      <label for="video-file">Video file</label>
+      <input id="video-file" type="file" accept="video/*" />
+
+      <button id="upload-btn">Upload and Start Job</button>
+      <button id="logout-btn" type="button">Logout</button>
+    </div>
+
+    <h2>Live Status</h2>
+    <div id="status-log" class="status">Waiting for login...</div>
+  </div>
+
+  <script>
+    const state = {
+      token: localStorage.getItem('dummyClientToken') || '',
+      user: JSON.parse(localStorage.getItem('dummyClientUser') || 'null'),
+      socket: null,
+      currentJobId: '',
+    };
+
+    const apiBaseInput = document.getElementById('api-base');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('login-btn');
+    const signupBtn = document.getElementById('signup-btn');
+    const uploadSection = document.getElementById('upload-section');
+    const configSection = document.getElementById('config-section');
+    const videoFileInput = document.getElementById('video-file');
+    const uploadBtn = document.getElementById('upload-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const statusLog = document.getElementById('status-log');
+    const userPill = document.getElementById('user-pill');
+    const wsPill = document.getElementById('ws-pill');
+
+    const log = (message) => {
+      const time = new Date().toLocaleTimeString();
+      statusLog.textContent += `[${time}] ${message}\n`;
+      statusLog.scrollTop = statusLog.scrollHeight;
+    };
+
+    const apiBase = () => apiBaseInput.value.replace(/\/$/, '');
+
+    const setAuthedUI = (isAuthed) => {
+      uploadSection.classList.toggle('hidden', !isAuthed);
+      if (isAuthed && state.user) {
+        userPill.textContent = `${state.user.firstName} ${state.user.lastName}`;
+        connectWebSocket();
+      } else {
+        userPill.textContent = '';
+        disconnectWebSocket();
+      }
+    };
+
+    const saveSession = () => {
+      localStorage.setItem('dummyClientToken', state.token);
+      localStorage.setItem('dummyClientUser', JSON.stringify(state.user));
+    };
+
+    const clearSession = () => {
+      state.token = '';
+      state.user = null;
+      localStorage.removeItem('dummyClientToken');
+      localStorage.removeItem('dummyClientUser');
+      setAuthedUI(false);
+    };
+
+    const connectWebSocket = () => {
+      disconnectWebSocket();
+      if (!state.token) return;
+
+      const wsUrl = apiBase().replace(/^http/, 'ws') + `/ws?token=${encodeURIComponent(state.token)}`;
+      const socket = new WebSocket(wsUrl);
+      state.socket = socket;
+
+      socket.onopen = () => {
+        wsPill.textContent = 'WS: connected';
+        log('WebSocket connected');
+      };
+
+      socket.onclose = () => {
+        wsPill.textContent = 'WS: disconnected';
+        log('WebSocket disconnected');
+      };
+
+      socket.onerror = () => {
+        log('WebSocket error');
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'job.update') {
+            log(`Job ${data.jobId} -> ${data.status}`);
+            if (data.result?.text) {
+              log(`Result: ${data.result.text}`);
+            }
+            if (data.error) {
+              log(`Error: ${data.error}`);
+            }
+          } else {
+            log(`WS: ${event.data}`);
+          }
+        } catch (_error) {
+          log(`WS raw: ${event.data}`);
+        }
+      };
+    };
+
+    const disconnectWebSocket = () => {
+      if (state.socket) {
+        state.socket.close();
+        state.socket = null;
+      }
+      wsPill.textContent = 'WS: disconnected';
+    };
+
+    const authRequest = async (path, body) => {
+      const response = await fetch(`${apiBase()}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Authentication failed');
+      }
+      return data;
+    };
+
+    loginBtn.addEventListener('click', async () => {
+      try {
+        statusLog.textContent = '';
+        const data = await authRequest('/api/jobs/auth/login', {
+          email: emailInput.value,
+          password: passwordInput.value,
+        });
+        state.token = data.token;
+        state.user = data.user;
+        saveSession();
+        setAuthedUI(true);
+        log('Login successful');
+      } catch (error) {
+        log(`Login failed: ${error.message}`);
+      }
+    });
+
+    signupBtn.addEventListener('click', async () => {
+      try {
+        statusLog.textContent = '';
+        const data = await authRequest('/api/jobs/auth/signup', {
+          firstName: 'Dummy',
+          lastName: 'User',
+          email: emailInput.value,
+          password: passwordInput.value,
+          dob: '2000-01-01',
+          gender: 'other',
+        });
+        state.token = data.token;
+        state.user = data.user;
+        saveSession();
+        setAuthedUI(true);
+        log('Signup successful');
+      } catch (error) {
+        log(`Signup failed: ${error.message}`);
+      }
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+      const file = videoFileInput.files[0];
+      if (!file) {
+        log('Please choose a video file first');
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      try {
+        const formData = new FormData();
+        formData.append('video', file);
+        formData.append('duration', '0');
+
+        const response = await fetch(`${apiBase()}/api/jobs`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${state.token}`,
+          },
+          body: formData,
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || 'Upload failed');
+        }
+
+        state.currentJobId = data.jobId;
+        log(`Upload accepted. jobId=${data.jobId}, status=${data.status}`);
+      } catch (error) {
+        log(`Upload failed: ${error.message}`);
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      statusLog.textContent = '';
+      clearSession();
+      log('Logged out');
+    });
+
+    if (state.token && state.user) {
+      setAuthedUI(true);
+      log('Restored session');
+    }
+  </script>
+</body>
+</html>
